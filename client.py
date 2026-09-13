@@ -112,7 +112,6 @@ class FoMContext(CommonContext):
     def on_package(self, cmd: str, args: Dict[str, Any]) -> None:
 
         if cmd == "RoomInfo":
-
             self.seed_name = args["seed_name"]
             
             with open(self.mod_path+"/seeds/status.json", 'w') as f:
@@ -144,8 +143,6 @@ class FoMContext(CommonContext):
         if cmd == "Connected":
             self.deathlink = args["slot_data"]["death_link"] == 1
 
-            print(args["slot_data"]["goal"])
-
             self.goal = args["slot_data"]["goal"]
             match self.goal:
                 case _:
@@ -154,7 +151,9 @@ class FoMContext(CommonContext):
             self.renown_level = args["slot_data"]["renown_level"] == 1
             self.renown_rank = args["slot_data"]["renown_rank"] == 1
             self.elevatorsanity = args["slot_data"]["elevatorsanity"] == 1
-
+            players = {"0": "Server"}
+            for player in args["players"]:
+                players.update({str(player.slot): player.name})
             json_data = {
                 "deathlink": self.deathlink,
                 "goal": self.goal,
@@ -162,7 +161,8 @@ class FoMContext(CommonContext):
                 "story_checks": self.story_checks,
                 "renown_level": self.renown_level,
                 "renown_rank": self.renown_rank,
-                "elevatorsanity": self.elevatorsanity
+                "elevatorsanity": self.elevatorsanity,
+                "players": players
             }
             
             if self.deathlink == 1:
@@ -178,12 +178,12 @@ class FoMContext(CommonContext):
             
 
         if cmd == "ReceivedItems":
-
             for Item in args["items"]:
                 if Item.item in self.item_dict:
-                    self.item_dict[Item.item] += 1
+                    self.item_dict[Item.item]["amt"] += 1
+                    self.item_dict[Item.item]["latest_sender"] = Item.player
                 else:
-                    self.item_dict.update({Item.item: 1})
+                    self.item_dict.update({Item.item: {"amt": 1, "latest_sender": Item.player}})
 
             item_json = json.dumps(self.item_dict)
 

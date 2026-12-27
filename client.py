@@ -64,7 +64,7 @@ class FoMContext(CommonContext):
         await super().connect(address)
     
     async def disconnect(self, allow_autoreconnect: bool = False):
-        #self.resetFilesStates()
+        self.resetFilesStates()
         await super().disconnect(allow_autoreconnect)
 
     async def connection_closed(self):
@@ -102,8 +102,11 @@ class FoMContext(CommonContext):
                         await self.check_locations(self.loc_set)
                     with open(self.mod_path + "/seeds/status.json") as g:
                         status = json.load(g)
-                        if status["goal"]:
-                            await self.send_msgs([{"cmd": "StatusUpdate", "status": 30}])
+                        try:
+                            if status["goal"]:
+                                await self.send_msgs([{"cmd": "StatusUpdate", "status": 30}])
+                        except KeyError:
+                            print("no longer has goal!");
                 except Exception as e:
                     logger.exception(e)
             await asyncio.sleep(1)

@@ -14,8 +14,6 @@ class Goal(Choice):
 
 class MuseumCompletionPercentage(Range):
     """
-    NOTE: Currently hardcoded to 50% - ignore this option.
-    
     If your goal is 'Museum Completion', specify the percentage of the museum you need to complete.
     If your goal isn't 'Museum Completion', you can ignore this setting.
     """
@@ -63,7 +61,7 @@ class ElevatorSanity(Choice):
 
 class FoMExcludeLocations(ExcludeLocations):
     testset = set()
-    for i in range(94):
+    for i in range(100):
         testset.add(f"Renown Level {i+1}")
     testset.add("Town Rank Stone")
     testset.add("Town Rank Copper")
@@ -74,6 +72,7 @@ class FoMExcludeLocations(ExcludeLocations):
     testset.add("Town Rank Emerald") 
     testset.add("Town Rank Gold")
     testset.add("Town Rank Diamond")
+    testset.add("Town Rank Mistril")
     default = frozenset(testset)
 
 

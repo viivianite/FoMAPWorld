@@ -6,7 +6,7 @@ from Utils import visualize_regions
 from worlds.generic.Rules import set_rule, add_rule, forbid_item, add_item_rule
 from worlds.LauncherComponents import Component, components, icon_paths, Type, launch
 from .items import (FoMItem, FoMItemData, item_list, fixed_amount, fillers)
-from .locations import(baseRegion, springRegion, summerRegion, fallRegion, winterRegion, upperminesRegion, tidecavernRegion, deepearthRegion, lavacavesRegion, deepwoodsRegion, aquaticPerkRegion, oopartPerkRegion, sunkenPerkRegion, mistPerkRegion, ritualPerkRegion, legendaryPerkRegion, vintagePerkRegion, perk1Region, perk2Region, perk3Region, perk4Region, perk5Region, elevatorUpperRegion, elevatorTideRegion, elevatorEarthRegion, elevatorLavaRegion, storyquestRegion, renownlevelRegion, renownrankRegion, horsestatueRegion, victoryRegion, minesPQRegion)
+from .locations import(baseRegion, springRegion, summerRegion, fallRegion, winterRegion, upperminesRegion, tidecavernRegion, deepearthRegion, lavacavesRegion, deepwoodsRegion, aquaticPerkRegion, oopartPerkRegion, sunkenPerkRegion, mistPerkRegion, ritualPerkRegion, legendaryPerkRegion, vintagePerkRegion, elevatorUpperRegion, elevatorTideRegion, elevatorEarthRegion, elevatorLavaRegion, storyquestRegion, storyquestHorseRegion, renownlevelRegion, renownrankRegion, victoryRegion, minesPQRegion)
 from .locations import (FoMAdvancement, all_items)
 from .options import FieldsOfMistriaOptions
 
@@ -95,22 +95,6 @@ class FieldsOfMistriaWorld(World):
         vintagePerk_region = Region("Former Farmers Perk", self.player, self.multiworld)
         vintagePerk_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, vintagePerk_region)for loc_name, loc_data in vintagePerkRegion.items()]
 
-        # Perk Acquire Regions
-        tier1Perk_region = Region("Tier 1 Perks", self.player, self.multiworld)
-        tier1Perk_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, tier1Perk_region)for loc_name, loc_data in perk1Region.items()]
-        tier2Perk_region = Region("Tier 2 Perks", self.player, self.multiworld)
-        tier2Perk_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, tier2Perk_region)for loc_name, loc_data in perk2Region.items()]
-        tier3Perk_region = Region("Tier 3 Perks", self.player, self.multiworld)
-        tier3Perk_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, tier3Perk_region)for loc_name, loc_data in perk3Region.items()]
-        tier4Perk_region = Region("Tier 4 Perks", self.player, self.multiworld)
-        tier4Perk_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, tier4Perk_region)for loc_name, loc_data in perk4Region.items()]
-        tier5Perk_region = Region("Tier 5 Perks", self.player, self.multiworld)
-        tier5Perk_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, tier5Perk_region)for loc_name, loc_data in perk5Region.items()]
-
-        #Other Regions
-        horsestatue_region = Region("Horse Statue Perks", self.player, self.multiworld)
-        horsestatue_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, horsestatue_region)for loc_name, loc_data in horsestatueRegion.items()]
-        
         if (self.options.elevatorsanity.value == 1):
             uppermines_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, uppermines_region)for loc_name, loc_data in elevatorUpperRegion.items()]
             tidecavern_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, tidecavern_region)for loc_name, loc_data in elevatorTideRegion.items()]
@@ -119,6 +103,10 @@ class FieldsOfMistriaWorld(World):
         if(self.options.story_checks.value == 1):
             storyQuest_region = Region("Story Quests", self.player, self.multiworld)
             storyQuest_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, storyQuest_region) for loc_name, loc_data in storyquestRegion.items()]
+
+            storyQuest_horse_region = Region("Story Quests (Horse Statue Unlocked)", self.player, self.multiworld)
+            storyQuest_horse_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, storyQuest_region) for loc_name, loc_data in storyquestHorseRegion.items()]
+
         if(self.options.renown_level.value == 1):
             renownLevel_region = Region("Renown Levels", self.player, self.multiworld)
             renownLevel_region.locations += [FoMAdvancement(self.player, loc_name, loc_data.id, renownLevel_region) for loc_name, loc_data in renownlevelRegion.items()]
@@ -131,11 +119,9 @@ class FieldsOfMistriaWorld(World):
         self.multiworld.regions += [uppermines_region, tidecavern_region, deepearth_region, lavacaves_region]
         self.multiworld.regions += [deepwoods_region]
         self.multiworld.regions += [mines_pq_region, aquaticPerk_region, oopartPerk_region, sunkenPerk_region, mistPerk_region, ritualPerk_region, legendaryPerk_region, vintagePerk_region]
-        self.multiworld.regions += [tier1Perk_region, tier2Perk_region, tier3Perk_region, tier4Perk_region, tier5Perk_region]
-        self.multiworld.regions += [horsestatue_region]
         
         if (self.options.story_checks.value == 1):
-            self.multiworld.regions += [storyQuest_region]
+            self.multiworld.regions += [storyQuest_region, storyQuest_horse_region]
         if (self.options.renown_level.value == 1):
             self.multiworld.regions += [renownLevel_region]
         if (self.options.renown_rank.value == 1):
@@ -152,18 +138,14 @@ class FieldsOfMistriaWorld(World):
             base_region.connect(renownRank_region)
         
         
-        base_region.add_exits({"Upper Mines": "Mines Entrance", "Aquatic Antiquities Perk": "Obtain Aquatic Antiquities", "Well Placed Perk": "Obtain Well Placed", "Sunken Secrets Perk": "Obtain Sunken Secrets", "Mist Sight Perk": "Obtain Mist Sight", "Legendary Perk": "Obtain Legendary", "Former Farmers Perk": "Obtain Former Farmers", "Tier 1 Perks": "Tier 1 Essence", "Deep Woods": "Obtain Dragon's Breath", "Horse Statue Perks": "Unlock Horse Statue"})
+        base_region.add_exits({"Upper Mines": "Mines Entrance", "Aquatic Antiquities Perk": "Obtain Aquatic Antiquities", "Well Placed Perk": "Obtain Well Placed", "Sunken Secrets Perk": "Obtain Sunken Secrets", "Mist Sight Perk": "Obtain Mist Sight", "Legendary Perk": "Obtain Legendary", "Former Farmers Perk": "Obtain Former Farmers", "Deep Woods": "Obtain Dragon's Breath","Story Quests (Horse Statue Unlocked)": "Obtain Horse Statue"})
         
         uppermines_region.connect(mines_pq_region)
         uppermines_region.add_exits({"Tide Caverns": "Enter Tide Caverns"})
         tidecavern_region.add_exits({"Deep Earth": "Enter Deep Earth"})
         deepearth_region.add_exits({"Lava Caves": "Enter Lava Caves"})
-        
-        tier1Perk_region.add_exits({"Tier 2 Perks": "Tier 2 Essence"})
-        tier2Perk_region.add_exits({"Tier 3 Perks": "Tier 3 Essence"})
-        tier3Perk_region.add_exits({"Tier 4 Perks": "Tier 4 Essence"})
-        tier4Perk_region.add_exits({"Tier 5 Perks": "Tier 5 Essence"})
-        
+        #ancientruins_region.add_exits({"Ancient Ruins": "Enter Ancient Ruins"})
+       
         tidecavern_region.add_exits({"Lost to History Perk": "Obtain Lost to History"})
         
         spring_region.add_exits({"Summer": "Summer Starts"})
@@ -181,7 +163,8 @@ class FieldsOfMistriaWorld(World):
         set_rule(self.multiworld.get_entrance("Mines Entrance", self.player), lambda state: state.has("Mines Unlock", self.player, 1))
         set_rule(self.multiworld.get_entrance("Enter Tide Caverns", self.player), lambda state: state.has("Progressive Pickaxe", self.player, 2))
         set_rule(self.multiworld.get_entrance("Enter Deep Earth", self.player), lambda state: state.has("Progressive Pickaxe", self.player, 3))
-        set_rule(self.multiworld.get_entrance("Enter Lava Caves", self.player), lambda state: state.has("Progressive Pickaxe", self.player, 4))
+        set_rule(self.multiworld.get_entrance("Enter Lava Caves", self.player), lambda state: state.has("Progressive Pickaxe", self.player, 4)) and state.has("Progressive Watering Can", self.player, 3)
+        # set_rule(self.multiworld.get_entrance("Enter Ancient Ruins", self.player), lambda state: state.has("Progressive Pickaxe", self.player, 5)) and state.has("Progressive Watering Can", self.player, 3)
 
         set_rule(self.multiworld.get_entrance("Obtain Aquatic Antiquities", self.player), lambda state: state.has("Aquatic Antiquities Perk", self.player, 1))
         set_rule(self.multiworld.get_entrance("Obtain Well Placed", self.player), lambda state: state.has("Well Placed Perk", self.player, 1))
@@ -192,14 +175,9 @@ class FieldsOfMistriaWorld(World):
         set_rule(self.multiworld.get_entrance("Obtain Former Farmers", self.player), lambda state: state.has("Former Farmers Perk", self.player, 1))
         set_rule(self.multiworld.get_entrance("Obtain Dragon's Breath", self.player), lambda state: state.has("Dragon's Breath", self.player, 1))
         
-        set_rule(self.multiworld.get_entrance("Unlock Horse Statue", self.player), lambda state: state.has("Horse Statue", self.player, 1))
+        set_rule(self.multiworld.get_entrance("Obtain Horse Statue", self.player), lambda state: state.has("Horse Statue", self.player, 1))
         
-        set_rule(self.multiworld.get_entrance("Tier 1 Essence", self.player), lambda state: state.has("Giant Essence Stone", self.player, 3))
-        set_rule(self.multiworld.get_entrance("Tier 2 Essence", self.player), lambda state: state.has("Giant Essence Stone", self.player, 7))
-        set_rule(self.multiworld.get_entrance("Tier 3 Essence", self.player), lambda state: state.has("Giant Essence Stone", self.player, 14))
-        set_rule(self.multiworld.get_entrance("Tier 4 Essence", self.player), lambda state: state.has("Giant Essence Stone", self.player, 27))
-        set_rule(self.multiworld.get_entrance("Tier 5 Essence", self.player), lambda state: state.has("Giant Essence Stone", self.player, 29))
-
+        
     def create_items(self) -> None:
         for name, quantity in fixed_amount.items():
             for i in range(quantity):

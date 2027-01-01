@@ -399,9 +399,7 @@ consumable_amt = {
     ItemName.Consumable.HeartCrystal: 5,
     ItemName.Consumable.Poison: 3,
     ItemName.Consumable.Fire: 3,
-    ItemName.Consumable.Ice: 3,
-    
-	ItemName.Consumable.GiantEssence: 34
+    ItemName.Consumable.Ice: 3
 }
 
 fixed_amount = season_amt | quest_amt | tool_amt | armor_amt | building_amt | farm_item_amt | prog_perk_amt | perk_amt | consumable_amt | spell_amt

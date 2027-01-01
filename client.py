@@ -23,6 +23,7 @@ class FoMCommandProcessor(ClientCommandProcessor):
             super.__init__(ctx)
 
 class FoMContext(CommonContext):
+    tags = {"AP"}
     game = "Fields of Mistria"
     items_handling = 0b111
 
@@ -42,6 +43,7 @@ class FoMContext(CommonContext):
 
     def __init__(self, server_address, password):
         super(FoMContext, self).__init__(server_address, password)
+        self.tags = {"AP"}
         self.game = "Fields of Mistria"
         self.slot_data: Dict[str, Any] = {}
         
@@ -77,7 +79,47 @@ class FoMContext(CommonContext):
 
 
     def on_deathlink(self, data: Utils.Dict[str, Utils.Any]) -> None:
+        source = data.get('source', 'Unknown')
+        cause = data.get('cause', '') or f"{source} died"
+    
+        try:
+            with open(self.mod_path + "/seeds/" + self.seed_name + "/deathlink.json", 'w') as f:
+                f.write(f"{{\"received_msg\": \"{cause}\"}}")
+        except:
+            logger.info("Attempted to send to deathlink.json but could not.")
         super().on_deathlink(data)
+
+    async def send_death(self, death_text: str = ""):
+        """
+        Send a death link notification to other players.
+        """
+        if "DeathLink" not in self.tags:
+            return
+
+        if self.server and self.server.socket:
+            self.last_death_link = time.time()
+            logger.info("DeathLink: Sending death to your friends...")
+            await self.send_msgs([{
+                "cmd": "Bounce",
+                "tags": ["DeathLink"],
+                "data": {
+                    "time": self.last_death_link,
+                    "source": self.auth,
+                    "cause": death_text or f"{self.auth} died"
+                }
+            }])
+        
+            try:
+                with open(self.mod_path + "/seeds/" + self.seed_name + "/deathlink.json", 'w') as f:
+                    dl_file = {
+                        "dl_cause": "None",
+                        "received_msg": "None"
+                    }
+                    dl_json = json.dumps(dl_file, indent = 4)
+                    f.write(dl_json)
+            except Exception as e:
+                print("Error writing deathlink.json")
+                print(e)
 
     def run_gui(self):
         from kvui import GameManager
@@ -106,7 +148,14 @@ class FoMContext(CommonContext):
                             if status["goal"]:
                                 await self.send_msgs([{"cmd": "StatusUpdate", "status": 30}])
                         except KeyError:
-                            print("no longer has goal!");
+                            return
+                    with open(self.mod_path + "/seeds/" + self.seed_name + "/deathlink.json", 'r') as h:
+                        try:
+                            dl_info = json.load(h)
+                            if dl_info["dl_cause"] != "None":
+                                self.send_death(dl_info["dl_cause"])
+                        except Exception as e:
+                            print(e)
                 except Exception as e:
                     logger.exception(e)
             await asyncio.sleep(1)
@@ -169,11 +218,25 @@ class FoMContext(CommonContext):
             }
             
             if self.deathlink == 1:
+                self.tags.add("DeathLink")
+                logger.info("Deathlink enabled.")
                 try:
-                    open(self.mod_path + "/seeds/" + self.seed_name + "/deathlink.json", 'x')
-                except:
-                    print("deathlink.json already exists")
+                    with open(self.mod_path + "/seeds/" + self.seed_name + "/deathlink.json", 'w') as f:
+                        dl_file = {
+                            "dl_cause": "None",
+                            "received_msg": "None"
+                        }
+                        dl_json = json.dumps(dl_file, indent = 4)
+                        f.write(dl_json)
+                except Exception as e:
+                    print("Error writing deathlink.json")
+                    print(e)
+            else:
+                self.tags.discard("DeathLink")
+                logger.info("Deathlink disabled.")
                 
+            asyncio.create_task(self.send_msgs([{"cmd": "ConnectUpdate", "tags": list(self.tags)}]))
+
             json_str = json.dumps(json_data, indent = 4)
 
             with open(self.mod_path + "/seeds/"+ self.seed_name+"/settings.json", 'w') as f:
@@ -196,9 +259,7 @@ class FoMContext(CommonContext):
             except:
                 with open(self.mod_path + "/seeds/" + self.seed_name + "/items.json", 'w') as f:
                     f.write(item_json)
-            
-            
-            
+
 
     def resetFilesStates(self) -> None:
         if self.seed_name is None:
@@ -207,16 +268,16 @@ class FoMContext(CommonContext):
         
         try:
             os.remove(self.mod_path + "/seeds/" + self.seed_name + "/settings.json")
-        except:
-            print("couldn't remove settings.json")
+        except FileNotFoundError:
+            return
         try:
             os.remove(self.mod_path + "/seeds/" + self.seed_name + "/items.json")
-        except:
-            print("couldn't remove items.json")
+        except FileNotFoundError:
+            return
         try:
             os.remove(self.mod_path + "/seeds/" + self.seed_name + "/deathlink.json")
-        except:
-            print("couldn't remove deathlink.json")
+        except FileNotFoundError:
+            return
         
         with open(self.mod_path+"/seeds/status.json", 'w') as f:
             connection_data = {
